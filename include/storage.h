@@ -39,6 +39,7 @@ public:
     int createUser(const std::string& login, const std::string& pass, const std::string& fn, const std::string& ln);
 
     User* findUserByLogin(const std::string& login);
+    User* authenticateUser(const std::string& login, const std::string& password);
     std::vector<User> findUsersByMask(const std::string& mask);
     User* getUserById(int id);
 

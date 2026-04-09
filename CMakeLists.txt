@@ -19,6 +19,7 @@ find_package(Poco REQUIRED COMPONENTS
     Net
     Util
     JSON
+    Crypto
     Data
     DataPostgreSQL
 )
@@ -35,6 +36,7 @@ target_link_libraries(api PRIVATE
     Poco::Net
     Poco::Util
     Poco::JSON
+    Poco::Crypto
     Poco::Data
     Poco::DataPostgreSQL
     ${PostgreSQL_LIBRARIES}

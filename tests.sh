@@ -2,11 +2,11 @@
 BASE="http://localhost:8080"
 
 echo -e "\n\n1. Register User"
-RES=$(curl -s -X POST $BASE/api/users/register -H "Content-Type: application/json" -d '{"login":"user1","password":"pass","firstName":"Ivan","lastName":"Ivanov"}')
+RES=$(curl -s -X POST $BASE/api/users/register -H "Content-Type: application/json" -d '{"login":"user11","password":"pass","firstName":"Ivan","lastName":"Ivanov"}')
 echo $RES
 
 echo -e "\n\n2. Login"
-TOKEN=$(curl -s -X POST $BASE/api/users/login -H "Content-Type: application/json" -d '{"login":"user1","password":"pass"}' | grep -o '"token":"[^"]*"' | cut -d'"' -f4)
+TOKEN=$(curl -s -X POST $BASE/api/users/login -H "Content-Type: application/json" -d '{"login":"user11","password":"pass"}' | grep -o '"token":"[^"]*"' | cut -d'"' -f4)
 echo "Token: $TOKEN"
 
 echo -e "\n\n3. Create Hotel"

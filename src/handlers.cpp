@@ -87,8 +87,8 @@ void LoginHandler::handleRequest(HTTPServerRequest& request, HTTPServerResponse&
         std::string login = json->getValue<std::string>("login");
         std::string pass = json->getValue<std::string>("password");
 
-        User* u = Storage::instance().findUserByLogin(login);
-        if (!u || u->password != pass) {
+        User* u = Storage::instance().authenticateUser(login, pass);
+        if (!u) {
             sendError(response, HTTPResponse::HTTP_UNAUTHORIZED, "Invalid credentials");
             return;
         }
@@ -164,13 +164,17 @@ void HotelsHandler::handleRequest(HTTPServerRequest& request, HTTPServerResponse
             sendError(response, HTTPResponse::HTTP_BAD_REQUEST, "Invalid JSON");
         }
     } else if (request.getMethod() == HTTPRequest::HTTP_GET) {
+        std::cout << "get" << std::endl;
         std::string city = getQuery(request, "city");
         std::vector<Hotel> hotels;
         if (!city.empty()) {
+            std::cout << "get by city" << std::endl;
             hotels = Storage::instance().findHotelsByCity(city);
         } else {
+            std::cout << "get all" << std::endl;
             hotels = Storage::instance().getAllHotels();
         }
+        std::cout << "Found " << hotels.size() << " hotels" << std::endl;
         Array::Ptr arr = new Array();
         for (const auto& h : hotels) {
             Object::Ptr obj = new Object();
