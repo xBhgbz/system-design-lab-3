@@ -1,0 +1,43 @@
+version: '3'
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    restart: always
+    depends_on:
+      - postgres
+  
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+
+  db-init:
+    image: postgres:15
+    depends_on:
+      - postgres
+    volumes:
+      - ./schema.sql:/schema.sql
+      - ./data.sql:/data.sql
+    entrypoint: ["/bin/bash", "-c"]
+    command: |
+      "
+      until pg_isready -h postgres -p 5432; do
+        sleep 1;
+      done;
+
+      echo 'Running schema.sql';
+      psql -h postgres -U postgres -d app -f /schema.sql;
+
+      echo 'Running data.sql';
+      psql -h postgres -U postgres -d app -f /data.sql;
+
+      echo 'Done!';
+      "
+    environment:
+      PGPASSWORD: postgres
