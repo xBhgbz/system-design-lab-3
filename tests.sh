@@ -32,5 +32,9 @@ echo -e "\n\n8. Cancel Booking"
 # Используем извлечённый ID
 curl -s -X DELETE $BASE/api/bookings/$BOOKING_ID -H "Authorization: Bearer $TOKEN"
 
+
+echo -e "\n\n8.1 Get Bookings"
+curl -s $BASE/api/bookings -H "Authorization: Bearer $TOKEN"
+
 echo -e "\n\n9. Search User by Mask"
 curl -s "$BASE/api/users?name_mask=Ivan" -H "Authorization: Bearer $TOKEN"

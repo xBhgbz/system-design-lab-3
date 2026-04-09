@@ -164,17 +164,13 @@ void HotelsHandler::handleRequest(HTTPServerRequest& request, HTTPServerResponse
             sendError(response, HTTPResponse::HTTP_BAD_REQUEST, "Invalid JSON");
         }
     } else if (request.getMethod() == HTTPRequest::HTTP_GET) {
-        std::cout << "get" << std::endl;
         std::string city = getQuery(request, "city");
         std::vector<Hotel> hotels;
         if (!city.empty()) {
-            std::cout << "get by city" << std::endl;
             hotels = Storage::instance().findHotelsByCity(city);
         } else {
-            std::cout << "get all" << std::endl;
             hotels = Storage::instance().getAllHotels();
         }
-        std::cout << "Found " << hotels.size() << " hotels" << std::endl;
         Array::Ptr arr = new Array();
         for (const auto& h : hotels) {
             Object::Ptr obj = new Object();

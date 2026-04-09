@@ -5,12 +5,13 @@
 #include <Poco/Data/Statement.h>
 #include <Poco/Crypto/DigestEngine.h>
 #include <Poco/Base64Encoder.h>
+#include <Poco/Data/RecordSet.h>
 #include <sstream>
+#include <iomanip>
 
 using namespace Poco::Data;
 using namespace Poco::Data::Keywords;
 
-// Функция для хеширования пароля
 static std::string hashPassword(const std::string& password) {
     Poco::Crypto::DigestEngine engine("SHA256");
     engine.update(password.data(), password.size());
@@ -62,7 +63,6 @@ int Storage::createUser(const std::string& login, const std::string& pass, const
         use(loginCopy), use(hashedPassword), use(fnCopy), use(lnCopy);
     insert.execute();
 
-    // Получаем ID созданного пользователя
     int id = -1;
     Statement selectId(*_session);
     selectId << "SELECT id FROM users WHERE login = $1",
@@ -89,7 +89,6 @@ User* Storage::findUserByLogin(const std::string& login) {
     return &u;
 }
 
-// Новый метод для проверки учетных данных
 User* Storage::authenticateUser(const std::string& login, const std::string& password) {
     User* user = findUserByLogin(login);
     if (!user) return nullptr;
@@ -104,27 +103,25 @@ User* Storage::authenticateUser(const std::string& login, const std::string& pas
 std::vector<User> Storage::findUsersByMask(const std::string& mask) {
     std::vector<User> res;
     std::string pattern = "%" + mask + "%";
-    
-    int id;
-    std::string login, password, firstName, lastName;
 
     Statement select(*_session);
     select << "SELECT id, login, password, first_name, last_name "
               "FROM users WHERE first_name || ' ' || last_name LIKE $1",
-        into(id), into(login), into(password), 
-        into(firstName), into(lastName),
         use(pattern);
-
-    while (!select.done()) {
-        if (select.execute()) {
-            User u;
-            u.id = id;
-            u.login = login;
-            u.password = password;
-            u.firstName = firstName;
-            u.lastName = lastName;
-            res.push_back(u);
-        }
+    select.execute();
+    
+    Poco::Data::RecordSet rs(select);
+    
+    bool more = rs.moveFirst();
+    while (more) {
+        User u;
+        u.id = rs["id"].convert<int>();
+        u.login = rs["login"].convert<std::string>();
+        u.password = rs["password"].convert<std::string>();
+        u.firstName = rs["first_name"].convert<std::string>();
+        u.lastName = rs["last_name"].convert<std::string>();
+        res.push_back(u);
+        more = rs.moveNext();
     }
 
     return res;
@@ -165,23 +162,22 @@ int Storage::createHotel(const std::string& name, const std::string& city, int s
 
 std::vector<Hotel> Storage::getAllHotels() {
     std::vector<Hotel> res;
-    
-    int id, stars;
-    std::string name, city;
 
     Statement select(*_session);
-    select << "SELECT id, name, city, stars FROM hotels",
-        into(id), into(name), into(city), into(stars);
-
-    while (!select.done()) {
-        if (select.execute()) {
-            Hotel h;
-            h.id = id;
-            h.name = name;
-            h.city = city;
-            h.stars = stars;
-            res.push_back(h);
-        }
+    select << "SELECT id, name, city, stars FROM hotels";
+    select.execute();
+    
+    Poco::Data::RecordSet rs(select);
+    
+    bool more = rs.moveFirst();
+    while (more) {
+        Hotel h;
+        h.id = rs["id"].convert<int>();
+        h.name = rs["name"].convert<std::string>();
+        h.city = rs["city"].convert<std::string>();
+        h.stars = rs["stars"].convert<int>();
+        res.push_back(h);
+        more = rs.moveNext();
     }
 
     return res;
@@ -189,24 +185,24 @@ std::vector<Hotel> Storage::getAllHotels() {
 
 std::vector<Hotel> Storage::findHotelsByCity(const std::string& city) {
     std::vector<Hotel> res;
-    
-    int id, stars;
-    std::string name, cityName;
     std::string cityCopy = city;
 
     Statement select(*_session);
     select << "SELECT id, name, city, stars FROM hotels WHERE city = $1",
-        into(id), into(name), into(cityName), into(stars), use(cityCopy);
-
-    while (!select.done()) {
-        if (select.execute()) {
-            Hotel h;
-            h.id = id;
-            h.name = name;
-            h.city = cityName;
-            h.stars = stars;
-            res.push_back(h);
-        }
+        use(cityCopy);
+    select.execute();
+    
+    Poco::Data::RecordSet rs(select);
+    
+    bool more = rs.moveFirst();
+    while (more) {
+        Hotel h;
+        h.id = rs["id"].convert<int>();
+        h.name = rs["name"].convert<std::string>();
+        h.city = rs["city"].convert<std::string>();
+        h.stars = rs["stars"].convert<int>();
+        res.push_back(h);
+        more = rs.moveNext();
     }
 
     return res;
@@ -233,29 +229,26 @@ int Storage::createBooking(int userId, int hotelId, const std::string& start, co
 
 std::vector<Booking> Storage::getUserBookings(int userId) {
     std::vector<Booking> res;
-    
-    int id, hotelId, userId_;
-    std::string startDate, endDate;
-    bool cancelled;
-    
+
     Statement select(*_session);
     select << "SELECT id, user_id, hotel_id, start_date, end_date, cancelled "
               "FROM bookings WHERE user_id = $1",
-        into(id), into(userId_), into(hotelId),
-        into(startDate), into(endDate), into(cancelled),
         use(userId);
+    select.execute();
     
-    while (!select.done()) {
-        if (select.execute()) {
-            Booking b;
-            b.id = id;
-            b.userId = userId_;
-            b.hotelId = hotelId;
-            b.startDate = startDate;
-            b.endDate = endDate;
-            b.cancelled = cancelled;
-            res.push_back(b);
-        }
+    Poco::Data::RecordSet rs(select);
+    
+    bool more = rs.moveFirst();
+    while (more) {
+        Booking b;
+        b.id = rs["id"].convert<int>();
+        b.userId = rs["user_id"].convert<int>();
+        b.hotelId = rs["hotel_id"].convert<int>();
+        b.startDate = rs["start_date"].convert<std::string>();
+        b.endDate = rs["end_date"].convert<std::string>();
+        b.cancelled = rs["cancelled"].convert<bool>();
+        res.push_back(b);
+        more = rs.moveNext();
     }
     
     return res;
